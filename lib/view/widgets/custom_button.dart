@@ -1,3 +1,4 @@
+import 'package:cash_on_board/utils/text_utils.dart';
 import 'package:flutter/material.dart';
 
 import '../../utils/color_utils.dart';
@@ -6,12 +7,13 @@ class CustomButton extends StatelessWidget {
   final String text;
   final VoidCallback onPressed;
   final bool isEnabled;
-
+final TextStyle? textStyle;
   const CustomButton({
     Key? key,
     required this.text,
     required this.onPressed,
-    this.isEnabled = true,
+    this.textStyle,
+    this.isEnabled = true, 
   }) : super(key: key);
 
   @override
@@ -30,11 +32,7 @@ class CustomButton extends StatelessWidget {
         ),
         child: Text(
           text,
-          style:  TextStyle(
-            color: ColorUtils.backgroundWhite,
-            fontSize: width*0.045,
-            fontWeight: FontWeight.bold,
-          ),
+        style: textStyle ?? TextThemeUtils.buttonText(context),
         ),
       ),
     );

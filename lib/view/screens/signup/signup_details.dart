@@ -1,37 +1,26 @@
 import 'dart:io';
-import 'package:cash_on_board/view/screens/login/login.dart';
+import 'package:cash_on_board/controllers/auth_controller.dart';
+import 'package:cash_on_board/utils/color_utils.dart';
+import 'package:cash_on_board/utils/text_utils.dart';
+import 'package:cash_on_board/view/widgets/custom_button.dart';
 import 'package:cash_on_board/view/widgets/custom_textfield.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:country_picker/country_picker.dart';
-import '../../../utils/color_utils.dart';
-import '../../widgets/custom_button.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+
 class SignUpDetailsScreen extends StatefulWidget {
-  const SignUpDetailsScreen({Key? key}) : super(key: key);
+  final String phoneNumber;
+
+  const SignUpDetailsScreen({Key? key, required this.phoneNumber}) : super(key: key);
 
   @override
   _SignUpDetailsScreenState createState() => _SignUpDetailsScreenState();
 }
 
 class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
+  final controller = Get.find<AuthController>();
   final _formKey = GlobalKey<FormState>();
-  final _bankNameController = TextEditingController();
-  final _accountHolderNameController = TextEditingController();
-  final _accountNumberController = TextEditingController();
-  final _promoCodeController = TextEditingController();
   File? _profileImage;
-  Country? _selectedCountry;
-  bool _isLoading = false;
-
-  @override
-  void dispose() {
-    _bankNameController.dispose();
-    _accountHolderNameController.dispose();
-    _accountNumberController.dispose();
-    _promoCodeController.dispose();
-    super.dispose();
-  }
 
   Future<void> _pickImage() async {
     final picker = ImagePicker();
@@ -39,39 +28,8 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     if (pickedFile != null) {
       setState(() {
         _profileImage = File(pickedFile.path);
+        controller.tempProfileImage = _profileImage;
       });
-    }
-  }
-
-  void _submitForm() async {
-    if (_profileImage == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload a profile picture')),
-      );
-      return;
-    }
-    if (_selectedCountry == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a country')),
-      );
-      return;
-    }
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-      });
-
-      // Simulate a complete sign-up process
-      await Future.delayed(const Duration(seconds: 1));
-
-      setState(() {
-        _isLoading = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sign-up completed successfully!')),
-      );
-     Get.to(LoginScreen());
     }
   }
 
@@ -81,6 +39,7 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
     var width = MediaQuery.of(context).size.width;
     return SafeArea(
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         backgroundColor: ColorUtils.backgroundWhite,
         appBar: AppBar(
           leading: IconButton(
@@ -104,12 +63,8 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
                     SizedBox(height: height * 0.02),
                     Center(
                       child: Text(
-                        'SIGN UP Details',
-                        style: TextStyle(
-                          color: ColorUtils.primaryBlue,
-                          fontSize: width * 0.07,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        'SIGN UP DETAILS',
+                        style: TextThemeUtils.largeText(context),
                       ),
                     ),
                     SizedBox(height: height * 0.02),
@@ -124,26 +79,40 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
                             color: Colors.grey[200],
                             image: _profileImage != null
                                 ? DecorationImage(
-                              image: FileImage(_profileImage!),
-                              fit: BoxFit.cover,
-                            )
+                                    image: FileImage(_profileImage!),
+                                    fit: BoxFit.cover,
+                                  )
                                 : null,
                           ),
                           child: _profileImage == null
                               ? const Icon(
-                            Icons.camera_alt,
-                            size: 40,
-                            color: ColorUtils.textGrey,
-                          )
+                                  Icons.camera_alt,
+                                  color: ColorUtils.textGrey,
+                                  size: 40,
+                                )
                               : null,
                         ),
                       ),
                     ),
                     SizedBox(height: height * 0.02),
                     CustomTextField(
+                      label: 'YOUR NAME',
+                      hintText: 'Enter your name',
+                      controller: controller.nameController,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your name';
+                        }
+                        if (value.length < 2) {
+                          return 'Name must be at least 2 characters long';
+                        }
+                        return null;
+                      },
+                    ),
+                    CustomTextField(
                       label: 'BANK NAME',
                       hintText: 'Enter bank name',
-                      controller: _bankNameController,
+                      controller: controller.bankNameController,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter bank name';
@@ -154,7 +123,7 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
                     CustomTextField(
                       label: 'ACCOUNT HOLDER NAME',
                       hintText: 'Enter account holder name',
-                      controller: _accountHolderNameController,
+                      controller: controller.accountHolderNameController,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter account holder name';
@@ -165,7 +134,7 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
                     CustomTextField(
                       label: 'ACCOUNT NUMBER',
                       hintText: 'Enter account number',
-                      controller: _accountNumberController,
+                      controller: controller.accountNumberController,
                       keyboardType: TextInputType.number,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
@@ -178,50 +147,10 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
                       },
                     ),
                     SizedBox(height: height * 0.02),
-                    GestureDetector(
-                      onTap: () {
-                        showCountryPicker(
-                          context: context,
-                          showPhoneCode: false,
-                          onSelect: (Country country) {
-                            setState(() {
-                              _selectedCountry = country;
-                            });
-                          },
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: const BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(color: ColorUtils.textGrey),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _selectedCountry == null
-                                  ? 'SELECT COUNTRY'
-                                  : _selectedCountry!.name,
-                              style: TextStyle(
-                                color: _selectedCountry == null
-                                    ? ColorUtils.darkgrey
-                                    : ColorUtils.darkgrey,
-                                fontSize: width * 0.045,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const Icon(Icons.arrow_drop_down),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: height * 0.02),
                     CustomTextField(
                       label: 'PROMO CODE (OPTIONAL)',
                       hintText: 'Enter promo code',
-                      controller: _promoCodeController,
+                      controller: controller.referCodeController,
                       validator: (value) {
                         if (value != null && value.isNotEmpty) {
                           if (value.length < 4) {
@@ -232,10 +161,20 @@ class _SignUpDetailsScreenState extends State<SignUpDetailsScreen> {
                       },
                     ),
                     SizedBox(height: height * 0.02),
-                    CustomButton(
-                      text: 'COMPLETE SIGNUP',
-                      onPressed: _submitForm,
-                      isEnabled: !_isLoading,
+                    Obx(
+                      () => CustomButton(
+                        text: 'COMPLETE SIGNUP',
+                        isEnabled: !controller.isLoading.value,
+                        textStyle: TextThemeUtils.buttonText(context),
+                        onPressed: () {
+                          if (_formKey.currentState!.validate()) {
+                            controller.signUp(
+                              phoneNumber: widget.phoneNumber,
+                              image: _profileImage,
+                            );
+                          }
+                        },
+                      ),
                     ),
                     SizedBox(height: height * 0.02),
                   ],

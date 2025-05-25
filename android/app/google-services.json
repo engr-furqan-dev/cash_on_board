@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "738356241986",
+    "project_id": "cashonboard-7f702",
+    "storage_bucket": "cashonboard-7f702.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738356241986:android:e9a6c1e0b4297965c66fdb",
+        "android_client_info": {
+          "package_name": "com.technology.cash_on_board"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmiLc3CpiZ8ncok1k7uqVUs8tT9085NKE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

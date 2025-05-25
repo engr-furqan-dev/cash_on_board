@@ -1,3 +1,15 @@
+buildscript {
+    val kotlinVersion = "2.1.0"
+    repositories {
+        google()
+        jcenter()
+    }
+    dependencies {
+        classpath("com.google.gms:google-services:4.4.2")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
+    }
+
+}
 allprojects {
     repositories {
         google()
